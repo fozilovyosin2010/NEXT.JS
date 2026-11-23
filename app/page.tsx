@@ -1,32 +1,37 @@
 "use client";
 
 import { openDB } from "@/utils/database";
-import { useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 
+// event based way
 // import { useDB1 } from "@/utils/hooks/useDB";
 
-const page = () => {
-  // event based version
+// here fix bugs!
+const Page = () => {
+  // event based way
   // const db = useDB1();
 
   // promise + event based version
-  // const db = useDB2;
+
+  // const [dbV4, setDbV4] = useState<IDBDatabase | null>(null);
+
+  const dbV4Ref = useRef<null | IDBDatabase>(null);
+  const isMount = useRef(true);
 
   useEffect(() => {
     let db: IDBDatabase | null = null;
-    let isMount = true;
+    isMount.current = true;
 
     async function onFinish() {
       try {
-        if (!isMount) {
+        db = await openDB({ name: "social_app", version: 3 });
+
+        if (!isMount.current) {
           db?.close();
           return;
         }
-        db = await openDB();
+
         console.log(db);
-        console.log(db.name === "social_app");
-        console.log(db.version === 3);
-        console.log(db.objectStoreNames.length === 0);
       } catch (error) {
         console.error(error);
       }
@@ -36,13 +41,36 @@ const page = () => {
 
     return () => {
       db?.close();
-      isMount = false;
+      dbV4Ref.current?.close();
+
+      isMount.current = false;
     };
   }, []);
 
-  console.log("render");
+  async function handleUpgrade() {
+    dbV4Ref.current?.close();
 
-  return <div>page</div>;
+    const db = await openDB({ name: "social_app", version: 4 });
+
+    if (!isMount.current) {
+      db.close();
+      return;
+    }
+
+    dbV4Ref.current = db;
+    console.log("upgrade to v4 is running");
+  }
+
+  return (
+    <div className="p-2">
+      <button
+        className="p-1 border bg-[#ccc] font-medium"
+        onClick={handleUpgrade}
+      >
+        upgrade version to 4
+      </button>
+    </div>
+  );
 };
 
-export default page;
+export default Page;

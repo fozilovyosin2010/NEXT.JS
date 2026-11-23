@@ -1,21 +1,48 @@
 // promise + event
 
-const storageObj = { name: "social_app", version: 3 };
+// const storageObj = { name: "social_app", version: 3 };
 
-export async function openDB(): Promise<IDBDatabase> {
+export async function openDB(storageObj: {
+  name: string;
+  version: number;
+}): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
+    if (typeof window === "undefined" || !("indexedDB" in window)) {
+      reject(new Error("IndexedDB is unavailible"));
+      return;
+    }
+
     const request = indexedDB.open(storageObj.name, storageObj.version);
 
     request.onsuccess = () => {
-      console.log("Connected");
+      let db = request.result;
 
-      resolve(request.result);
+      // this closes the old connection. If both tabs have version 3 connections open, both receive the event.
+      // The event is not exclusively sent to the tab that blocks the upgrade.
+
+      db.onversionchange = () => {
+        console.log("the connection is closed!");
+
+        db.close();
+      };
+
+      console.log("Connected");
+      resolve(db);
     };
 
     request.onerror = () => {
       console.error("Error");
 
       reject(request.error);
+    };
+
+    // runs only at the first DB connection and v- upgrade
+    request.onupgradeneeded = () => {
+      // smth
+    };
+
+    request.onblocked = () => {
+      console.log("the upgrade is blocked by another connections");
     };
   });
 }
