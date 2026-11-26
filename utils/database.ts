@@ -2,7 +2,7 @@
 
 // const storageObj = { name: "social_app", version: 3 };
 
-export async function openDB(storageObj: {
+export function openDB(storageObj: {
   name: string;
   version: number;
 }): Promise<IDBDatabase> {
@@ -17,7 +17,7 @@ export async function openDB(storageObj: {
     request.onsuccess = () => {
       let db = request.result;
 
-      // this closes the old connection. If both tabs have version 3 connections open, both receive the event.
+      // this closes all old connections (If 3 tabs have version 3 connections open, both receive the event).
       // The event is not exclusively sent to the tab that blocks the upgrade.
 
       db.onversionchange = () => {

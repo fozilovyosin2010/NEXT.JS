@@ -6,59 +6,52 @@ import { useEffect, useRef, useState } from "react";
 // event based way
 // import { useDB1 } from "@/utils/hooks/useDB";
 
-// here fix bugs!
 const Page = () => {
   // event based way
   // const db = useDB1();
 
   // promise + event based version
 
-  // const [dbV4, setDbV4] = useState<IDBDatabase | null>(null);
-
-  const dbV4Ref = useRef<null | IDBDatabase>(null);
-  const isMount = useRef(true);
+  const dbRef = useRef<null | IDBDatabase>(null);
 
   useEffect(() => {
-    let db: IDBDatabase | null = null;
-    isMount.current = true;
+    let isMount = true;
 
-    async function onFinish() {
+    async function onFinished() {
       try {
-        db = await openDB({ name: "social_app", version: 3 });
+        let connection = await openDB({ name: "social_app", version: 3 });
 
-        if (!isMount.current) {
-          db?.close();
+        if (!isMount) {
+          connection?.close();
+
           return;
         }
 
-        console.log(db);
+        dbRef.current?.close();
+        dbRef.current = connection;
       } catch (error) {
         console.error(error);
       }
     }
 
-    onFinish();
+    onFinished();
 
     return () => {
-      db?.close();
-      dbV4Ref.current?.close();
+      dbRef.current?.close();
+      dbRef.current = null;
 
-      isMount.current = false;
+      isMount = false;
     };
   }, []);
 
+  // here need to check the component's lifecycle (mounted/unMounted)
   async function handleUpgrade() {
-    dbV4Ref.current?.close();
-
-    const db = await openDB({ name: "social_app", version: 4 });
-
-    if (!isMount.current) {
-      db.close();
-      return;
+    try {
+      console.log("upgrade to v4 is running");
+      dbRef.current = await openDB({ name: "social_app", version: 4 });
+    } catch (error) {
+      console.error(error);
     }
-
-    dbV4Ref.current = db;
-    console.log("upgrade to v4 is running");
   }
 
   return (
