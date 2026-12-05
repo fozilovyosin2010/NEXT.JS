@@ -1,6 +1,13 @@
 "use client";
 
 import { openDB } from "@/utils/database";
+import {
+  addUser,
+  delUser,
+  getUser,
+  updateUser,
+  usersObj,
+} from "@/utils/transaction";
 import { useEffect, useRef, useState } from "react";
 
 // event based way
@@ -19,7 +26,11 @@ const Page = () => {
 
     async function onFinished() {
       try {
-        let connection = await openDB({ name: "social_app", version: 3 });
+        // let connection = await openDB({ name: "social_app", version: 3 });
+        let connection = await openDB({
+          name: "social_app_schema",
+          version: 3,
+        });
 
         if (!isMount) {
           connection?.close();
@@ -29,6 +40,29 @@ const Page = () => {
 
         dbRef.current?.close();
         dbRef.current = connection;
+
+        // №1:ADD
+        // addUser(dbRef.current, {
+        //   id: "123993747284",
+        //   name: "Eron",
+        //   age: 22,
+        //   job: null,
+        // });
+
+        // №2:DELETE
+        // delUser(dbRef.current, "1796061619026");
+
+        // №3:UPDATE
+        // updateUser(dbRef.current, {
+        //   id: "1796061619026",
+        //   name: "Adam",
+        //   age: 23,
+        //   job: null,
+        // });
+
+        // №3:GET
+        // const user = await getUser(dbRef.current, "1796061619026");
+        // console.log(user);
       } catch (error) {
         console.error(error);
       }
@@ -44,24 +78,43 @@ const Page = () => {
     };
   }, []);
 
-  // here need to check the component's lifecycle (mounted/unMounted)
-  async function handleUpgrade() {
-    try {
-      console.log("upgrade to v4 is running");
-      dbRef.current = await openDB({ name: "social_app", version: 4 });
-    } catch (error) {
-      console.error(error);
-    }
-  }
+  // async function handleUpgrade() {
+  //   try {
+  //     console.log("upgrade to v4 is running");
+  //     dbRef.current = await openDB({ name: "social_app", version: 4 });
+  //   } catch (error) {
+  //     console.error(error);
+  //   }
+  // }
+
+  // const [cnt, setCnt] = useState(1);
+  // async function incrementUpgrade() {
+  //   try {
+  //     console.log("upgrade to v4 is running");
+  //     dbRef.current = await openDB({ name: "social_app", version: cnt });
+  //     setCnt((prev) => prev + 1);
+  //   } catch (error) {
+  //     console.error(error);
+  //   }
+  // }
 
   return (
     <div className="p-2">
-      <button
+      {/* <button
         className="p-1 border bg-[#ccc] font-medium"
         onClick={handleUpgrade}
-      >
+        >
         upgrade version to 4
-      </button>
+        </button> */}
+
+      {/* <button
+        className="p-1 border bg-[#ccc] font-medium"
+        onClick={incrementUpgrade}
+      >
+        upgrade to v+1
+      </button> */}
+
+      <button></button>
     </div>
   );
 };
