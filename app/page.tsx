@@ -43,10 +43,10 @@ const Page = () => {
 
         // №1:ADD
         // addUser(dbRef.current, {
-        //   id: "123993747284",
-        //   name: "Eron",
-        //   age: 22,
-        //   job: null,
+        //   id: "17960616190277485",
+        //   name: "Elon",
+        //   age: 12,
+        //   job: "Engineer",
         // });
 
         // №2:DELETE
@@ -60,9 +60,9 @@ const Page = () => {
         //   job: null,
         // });
 
-        // №3:GET
-        // const user = await getUser(dbRef.current, "1796061619026");
-        // console.log(user);
+        // №4:GET
+        const user = await getUser(dbRef.current, "1796061619023488fwe");
+        console.log(user);
       } catch (error) {
         console.error(error);
       }
